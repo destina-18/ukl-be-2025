@@ -46,8 +46,7 @@ export class PenjadwalanService {
             }
 
             const penjadwalan = await this.prisma.penjadwalan.create({
-                data: {
-                    id_dosen: dto.id_dosen,
+                data: {                    id_dosen: dto.id_dosen,
                     id_matakuliah: dto.id_matakuliah,
                     jadwal: dto.jadwal,
                 },

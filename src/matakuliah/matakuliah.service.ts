@@ -38,8 +38,17 @@ export class MatakuliahService {
                     id_matakuliah: dto.id_matakuliah,
                     nama_matakuliah: dto.nama_matakuliah,
                     id_dosen: dto.id_dosen,
+                 
                     sks: dto.sks,
+
                 },
+                include: {
+                    dosen: {
+                        select: {
+                            nama_dosen: true
+                        }
+                    }
+                }
             });
 
             return {
@@ -50,6 +59,8 @@ export class MatakuliahService {
                     nama_matakuliah: matakuliah.nama_matakuliah,
                     id_dosen: matakuliah.id_dosen,
                     sks: matakuliah.sks,
+                    dosen : matakuliah.dosen.nama_dosen
+
                 },
             };
         } catch (error) {
@@ -64,12 +75,15 @@ export class MatakuliahService {
     async findAll() {
         try {
             const matakuliahs = await this.prisma.matakuliah.findMany({
-                select: {
-                    id_matakuliah: true,
-                    nama_matakuliah: true,
-                    id_dosen: true,
-                    sks: true,
-                },
+
+                include: {
+                    dosen: {
+                        select: {
+                            nama_dosen: true
+                        }
+                    }
+                }
+
             });
 
             return {

@@ -1,11 +1,11 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 
-export class LoginDto {
+export class LoginAuthDto {
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'username cannot be empty' })
   username: string;
 
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'password cannot be empty' })
   password: string;
 }

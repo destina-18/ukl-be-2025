@@ -3,18 +3,28 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  ADMIN
+  MAHASISWA
+}
+
+enum JenisKelamin {
+  L
+  P
+}
+
 model User {
-  id        Int        @id @default(autoincrement())
-  username  String     @unique
-  password  String
-  role      UserRole
-  mahasiswa Mahasiswa?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id         Int        @id @default(autoincrement())
+  username   String     @unique
+  password   String
+  role       UserRole
+  mahasiswa  Mahasiswa?
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
 
   @@map("users")
 }
@@ -26,36 +36,38 @@ model Dosen {
   alamat        String        @db.Text
   matakuliah    Matakuliah[]
   penjadwalan   Penjadwalan[]
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
 
   @@map("dosen")
 }
 
 model Mahasiswa {
-  nim                 String                @id @db.VarChar(50)
-  nama_mahasiswa      String                @db.VarChar(255)
-  jenis_kelamin       JenisKelamin
-  jurusan             String                @db.VarChar(255)
-  userId              Int                   @unique
-  user                User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  mahasiswaMatakuliah MahasiswaMatakuliah[]
-  createdAt           DateTime              @default(now())
-  updatedAt           DateTime              @updatedAt
+  id_mahasiswa         Int                   @id @default(autoincrement())
+  nim                  String                @unique
+  nama_mahasiswa       String
+  jenis_kelamin        JenisKelamin
+  jurusan              String                @db.VarChar(255)
+  user_id              Int                   @unique
+  user                 User                  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  mahasiswa_matakuliah MahasiswaMatakuliah[]
+  created_at           DateTime              @default(now())
+  updated_at           DateTime              @updatedAt
 
   @@map("mahasiswa")
 }
 
 model Matakuliah {
-  id_matakuliah       Int                   @id
-  nama_matakuliah     String                @db.VarChar(255)
-  id_dosen            Int
-  sks                 Int
-  dosen               Dosen                 @relation(fields: [id_dosen], references: [nidn], onDelete: Restrict)
-  penjadwalan         Penjadwalan?
-  mahasiswaMatakuliah MahasiswaMatakuliah[]
-  createdAt           DateTime              @default(now())
-  updatedAt           DateTime              @updatedAt
+  id_matakuliah        Int                   @id
+  nama_matakuliah      String                @db.VarChar(255)
+  id_dosen             Int                   @unique
+
+  sks                  Int
+  dosen                Dosen                 @relation(fields: [id_dosen], references: [nidn], onDelete: Restrict)
+  penjadwalan          Penjadwalan?
+  mahasiswa_matakuliah MahasiswaMatakuliah[]
+  created_at           DateTime              @default(now())
+  updated_at           DateTime              @updatedAt
 
   @@map("matakuliah")
 }
@@ -67,8 +79,8 @@ model Penjadwalan {
   jadwal        String     @db.VarChar(255)
   dosen         Dosen      @relation(fields: [id_dosen], references: [nidn], onDelete: Restrict)
   matakuliah    Matakuliah @relation(fields: [id_matakuliah], references: [id_matakuliah], onDelete: Cascade)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  created_at    DateTime   @default(now())
+  updated_at    DateTime   @default(now()) @updatedAt
 
   @@map("penjadwalan")
 }
@@ -81,21 +93,11 @@ model MahasiswaMatakuliah {
   semester      Int?
   mahasiswa     Mahasiswa  @relation(fields: [mahasiswa_nim], references: [nim], onDelete: Cascade)
   matakuliah    Matakuliah @relation(fields: [id_matakuliah], references: [id_matakuliah], onDelete: Cascade)
-  createdAt     DateTime   @default(now())
+  created_at    DateTime   @default(now())
 
   @@unique([mahasiswa_nim, id_matakuliah])
   @@index([mahasiswa_nim])
   @@index([id_matakuliah])
   @@index([tahun_ajaran, semester])
   @@map("mahasiswa_matakuliah")
-}
-
-enum UserRole {
-  ADMIN
-  MAHASISWA
-}
-
-enum JenisKelamin {
-  L
-  P
 }

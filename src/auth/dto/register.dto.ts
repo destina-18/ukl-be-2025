@@ -1,24 +1,18 @@
-// src/auth/dto/register.dto.ts
+// register-auth.dto.ts
+import { IsString, IsNotEmpty, IsEnum } from 'class-validator';
+import { Role } from 'generated/prisma/enums';
 
-import { IsNotEmpty, IsString, MinLength, MaxLength } from 'class-validator';
-
-export class RegisterDto {
+export class RegisterAuthDto {
   @IsString()
-  @IsNotEmpty()
-  @MinLength(4)
-  username!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(6)
-  password!: string;
+  @IsNotEmpty({ message: 'username cannot be empty' }) // Pastikan string kosong dianggap salah
+  username: string;
 
   @IsString()
-  @IsNotEmpty()
-  nama!: string;
+  @IsNotEmpty({ message: 'password cannot be empty' })
+  password: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(8) 
-  nim!: string;
+  // Anda mungkin perlu enum yang sesuai dengan Role di skema Prisma
+  @IsEnum(Role, { message: 'role must be a valid Role' }    ) 
+  @IsNotEmpty({ message: 'role cannot be empty' })
+  role: string;
 }

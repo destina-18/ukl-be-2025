@@ -14,10 +14,11 @@ import { UpdateMahasiswaDto } from './dto/update-mahasiswa.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth-guard';
 import { RolesGuard } from '../auth/roles-guard';
 import { Roles } from '../auth/roles.decorator';
+import { PilihMatakuliahDto } from 'src/krs/dto/pilih-matakuliah.dto';
 
 @Controller('mahasiswa')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN')
+@UseGuards(JwtAuthGuard)
+
 export class MahasiswaController {
     constructor(private readonly mahasiswaService: MahasiswaService) { }
 
@@ -32,12 +33,23 @@ export class MahasiswaController {
     }
 
     @Put(':nim')
-    update(@Param('nim') nim: string, @Body() dto: UpdateMahasiswaDto) {
+    update(@Param('nim') nim: string, 
+    @Body() dto: UpdateMahasiswaDto) {
         return this.mahasiswaService.update(nim, dto);
     }
 
     @Delete(':nim')
     remove(@Param('nim') nim: string) {
         return this.mahasiswaService.remove(nim);
+    }
+
+    @Post('pilih-matakuliah')
+    pilihMatkul(@Body() dto: PilihMatakuliahDto) {
+        return this.mahasiswaService.pilihMatakuliah(dto);
+    }
+
+    @Post('jadwal')
+    lihatJadwal(@Body('Mahasiswa_id') mahasiswa_id: number) {
+        return this.mahasiswaService.lihatJadwal(mahasiswa_id);
     }
 }

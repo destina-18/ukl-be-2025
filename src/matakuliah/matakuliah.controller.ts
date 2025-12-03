@@ -28,8 +28,8 @@ export class MatakuliahController {
     }
 
     @Get()
-    findAll() {
-        return this.matakuliahService.findAll();
+    async findAll() {
+        return await this.matakuliahService.findAll();
     }
 
     @Put(':id')

@@ -1,19 +1,32 @@
-import { IsString, IsEnum, IsNotEmpty } from 'class-validator';
+import { JenisKelamin } from '@prisma/client';
+import {
+  IsString,
+  IsEnum,
+  IsNotEmpty,
+  MinLength,
+  Matches,
+} from 'class-validator';
 
 export class CreateMahasiswaDto {
-    @IsString()
-    @IsNotEmpty()
-    nim: string;
+  @IsString({ message: 'NIM harus berupa string' })
+  @IsNotEmpty({ message: 'NIM tidak boleh kosong' })
+  @Matches(/^\d+$/, { message: 'NIM hanya boleh berisi angka' }) // opsional
+  @MinLength(5, { message: 'NIM minimal 5 digit' }) // opsional
+  nim: string;
 
-    @IsString()
-    @IsNotEmpty()
-    nama_mahasiswa: string;
+  @IsString({ message: 'Nama mahasiswa harus berupa teks' })
+  @IsNotEmpty({ message: 'Nama mahasiswa tidak boleh kosong' })
+  @MinLength(3, { message: 'Nama mahasiswa minimal 3 karakter' })
+  nama_mahasiswa: string;
 
-    @IsEnum(['L', 'P'])
-    @IsNotEmpty()
-    jenis_kelamin: 'L' | 'P';
+  @IsEnum(JenisKelamin, {
+    message: 'jenis_kelamin harus L atau P',
+  })
+  @IsNotEmpty({ message: 'jenis_kelamin tidak boleh kosong' })
+  jenisKelamin: JenisKelamin;
 
-    @IsString()
-    @IsNotEmpty()
-    jurusan: string;
+  @IsString({ message: 'Jurusan harus berupa teks' })
+  @IsNotEmpty({ message: 'Jurusan tidak boleh kosong' })
+  @MinLength(3, { message: 'Jurusan minimal 3 karakter' })
+  jurusan: string;
 }

@@ -3,9 +3,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateMahasiswaDto } from './dto/create-mahasiswa.dto';
 import { UpdateMahasiswaDto } from './dto/update-mahasiswa.dto';
 import * as bcrypt from 'bcryptjs';
+import { PilihMatakuliahDto } from 'src/krs/dto/pilih-matakuliah.dto';
 
 @Injectable()
 export class MahasiswaService {
+    lihatJadwal(mahasiswa_id: number) {
+        throw new Error('Method not implemented.');
+    }
+    pilihMatakuliah(dto: PilihMatakuliahDto) {
+        throw new Error('Method not implemented.');
+    }
+
     constructor(private prisma: PrismaService) { }
 
     async create(dto: CreateMahasiswaDto) {
@@ -36,9 +44,9 @@ export class MahasiswaService {
                 data: {
                     nim: dto.nim,
                     nama_mahasiswa: dto.nama_mahasiswa,
-                    jenis_kelamin: dto.jenis_kelamin,
+                    jenis_kelamin: dto.jenisKelamin,
                     jurusan: dto.jurusan,
-                    userId: user.id,
+                    user_id: user.id,
                 },
             });
 
@@ -46,12 +54,16 @@ export class MahasiswaService {
                 status: 'success',
                 message: 'Mahasiswa berhasil ditambahkan',
                 data: {
+                    id_mahasiswa: mahasiswa.id_mahasiswa,
                     nim: mahasiswa.nim,
                     nama_mahasiswa: mahasiswa.nama_mahasiswa,
                     jenis_kelamin: mahasiswa.jenis_kelamin,
                     jurusan: mahasiswa.jurusan,
                 },
             };
+
+
+
         } catch (error) {
             return {
                 status: 'error',
@@ -64,12 +76,7 @@ export class MahasiswaService {
     async findAll() {
         try {
             const mahasiswas = await this.prisma.mahasiswa.findMany({
-                select: {
-                    nim: true,
-                    nama_mahasiswa: true,
-                    jenis_kelamin: true,
-                    jurusan: true,
-                },
+
             });
 
             return {
@@ -121,6 +128,8 @@ export class MahasiswaService {
                 message: error.message,
                 data: null,
             };
+
+            
         }
     }
 
@@ -157,3 +166,5 @@ export class MahasiswaService {
         }
     }
 }
+
+

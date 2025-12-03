@@ -52,12 +52,12 @@ export class DosenService {
   async findAll() {
     try {
       const dosens = await this.prisma.dosen.findMany({
-        select: {
-          nidn: true,
-          nama_dosen: true,
-          jenis_kelamin: true,
-          alamat: true,
-        },
+        // select: {
+        //   nidn: true,
+        //   nama_dosen: true,
+        //   jenis_kelamin: true,
+        //   alamat: true,
+        // },
       });
 
       return {
@@ -68,30 +68,30 @@ export class DosenService {
     } catch (error) {
       return {
         status: 'error',
-        message: error.message,
-        data: null,
+        message: `something went wrong : ${error.message}`,
       };
     }
   }
 
-  async update(nidn: number, dto: UpdateDosenDto) {
+  async update(nidn: number, data: UpdateDosenDto) {
     try {
-      const existing = await this.prisma.dosen.findUnique({
-        where: { nidn },
-      });
-
-      if (!existing) {
-        return {
-          status: 'error',
-          message: 'Dosen tidak ditemukan',
-          data: null,
-        };
-      }
-
       const dosen = await this.prisma.dosen.update({
         where: { nidn },
-        data: dto,
+        data,
       });
+
+      // if (!existing) {
+      //   return {
+      //     status: 'error',
+      //     message: 'Dosen tidak ditemukan',
+      //     data: null,
+      //   };
+      // }
+
+      // const dosen = await this.prisma.dosen.update({
+      //   where: { nidn },
+      //   data,
+      // });
 
       return {
         status: 'success',
@@ -103,26 +103,31 @@ export class DosenService {
           alamat: dosen.alamat,
         },
       };
-    } catch (error) {
+    } catch (error: any) {
+      if (error.code === "P2025") {
       return {
         status: 'error',
-        message: error.message,
-        data: null,
+        message: "dosen tidak ditemukan",
       };
+    }
+
+    return {
+      status: "error",
+      message: `something went wrong ${error?.message}`,
+    }
     }
   }
 
   async remove(nidn: number) {
     try {
-      const existing = await this.prisma.dosen.findUnique({
+      const existingDosen = await this.prisma.dosen.findUnique({
         where: { nidn },
       });
 
-      if (!existing) {
+      if (!existingDosen) {
         return {
           status: 'error',
           message: 'Dosen tidak ditemukan',
-          data: null,
         };
       }
 
@@ -133,13 +138,11 @@ export class DosenService {
       return {
         status: 'success',
         message: 'Dosen berhasil dihapus',
-        data: null,
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         status: 'error',
         message: error.message,
-        data: null,
       };
     }
   }
